@@ -388,6 +388,31 @@ class BuildTests(PathAssertionMixin, unittest.TestCase):
     # Test build._build_page
 
     @tempdir()
+    @tempdir(
+        files={
+            'index.md': (
+                'Title: Page title\n\n'
+                '# First section\n\n'
+                '## subsection 1\n\n'
+                '# Second section\n'
+            )
+        }
+    )
+    def test_readthedocs_sidebar_includes_headings_after_page_title(self, docs_dir, site_dir):
+        cfg = load_config(
+            docs_dir=docs_dir,
+            site_dir=site_dir,
+            nav=['index.md'],
+            theme={'name': 'readthedocs'},
+        )
+        build.build(cfg)
+
+        html = Path(site_dir, 'index.html').read_text(encoding='utf-8')
+        sidebar = html.split('<div class="wy-menu wy-menu-vertical"', 1)[1].split('</div>', 1)[0]
+        self.assertIn('href="#first-section"', sidebar)
+        self.assertIn('href="#second-section"', sidebar)
+
+    @tempdir()
     def test_build_page(self, site_dir):
         cfg = load_config(site_dir=site_dir, nav=['index.md'])
         fs = [File('index.md', cfg.docs_dir, cfg.site_dir, cfg.use_directory_urls)]

@@ -13,8 +13,15 @@
                 </li>
             {%- endfor %}
         {%- elif nav_item.is_page %}
-            {#- Skip first level of toc which is page title. #}
-            {%- set toc_item = nav_item.toc.items and nav_item.toc.items[0] %}
+            {#-
+                Skip the first item when it is the page title. A page title can
+                also come from metadata or the nav config, in which case the
+                first heading is a regular section and must be included.
+            #}
+            {%- set toc_items = nav_item.toc.items %}
+            {%- if toc_items and toc_items[0].title == nav_item.title %}
+                {%- set toc_items = toc_items[1:] %}
+            {%- endif %}
             {%- include 'toc.html' %}
         {%- endif %}
     </ul>
